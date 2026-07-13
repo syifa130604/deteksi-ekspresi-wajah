@@ -1,3 +1,14 @@
+---
+title: Deteksi Ekspresi Wajah
+emoji: 🏢
+colorFrom: blue
+colorTo: indigo
+sdk: gradio
+sdk_version: 4.44.0
+app_file: app.py
+pinned: false
+---
+
 # Sistem Deteksi Ekspresi Wajah Real-Time Berbasis Deep Learning
 
 Proyek ini merupakan implementasi sistem deteksi dan klasifikasi ekspresi wajah (emosi) secara *real-time* berbasis web. Sistem dikembangkan menggunakan metode **Transfer Learning** dengan arsitektur utama **Xception** untuk mengklasifikasikan citra wajah ke dalam 5 kategori ekspresi: *Jijik, Marah, Sedih, Senang,* dan *Takut*. Proyek ini disusun untuk memenuhi komponen penilaian Capstone Project pada mata kuliah Kecerdasan Buatan.
