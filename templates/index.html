@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Deteksi Ekspresi Wajah - Teknik Informatika</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0f172a; /* Deep Navy slate */
+            --accent-color: #2563eb;  /* Tech Blue */
+            --accent-hover: #1d4ed8;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header / Navbar ala Web Kampus */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--accent-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo i {
+            font-size: 28px;
+            color: #38bdf8;
+        }
+
+        .header-title h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .header-title p {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .nav-badge {
+            background-color: rgba(37, 99, 235, 0.2);
+            border: 1px solid var(--accent-color);
+            color: #60a5fa;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Layout Utama */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            main { grid-template-columns: 1fr; }
+        }
+
+        /* Panel Card */
+        .card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--bg-light);
+            padding-bottom: 12px;
+        }
+
+        .meta-info {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .meta-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .meta-list li {
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-list i { color: var(--accent-color); font-size: 12px; }
+
+        /* Komponen Upload Box */
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 35px 20px;
+            text-align: center;
+            cursor: pointer;
+            background-color: #fafafa;
+            transition: all 0.2s ease;
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--accent-color);
+            background-color: #eff6ff;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .upload-text {
+            font-size: 14px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .upload-subtext {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        #image-input { display: none; }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-submit:hover { background-color: var(--accent-hover); }
+
+        /* Panel Hasil Analisis (Kanan) */
+        .result-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            text-align: center;
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 40px;
+        }
+
+        .result-placeholder i { font-size: 48px; margin-bottom: 15px; opacity: 0.5; }
+
+        #result-content { display: none; }
+
+        .preview-wrapper {
+            text-align: center;
+            margin-bottom: 25px;
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        #preview {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 6px;
+            object-fit: contain;
+        }
+
+        /* Data Metrik Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .metric-box {
+            background-color: var(--bg-light);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .metric-value.highlight { color: #16a34a; }
+
+        /* Desain Tambahan Bagian Grafik */
+        .experiment-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .experiment-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .experiment-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .chart-img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-logo">
+            <i class="fa-solid fa-microchip"></i>
+            <div class="header-title">
+                <h1>Laboratorium Kecerdasan Buatan</h1>
+                <p>Teknik Informatika & Komputasi</p>
+            </div>
+        </div>
+        <div class="nav-badge">
+            <i class="fa-solid fa-circle-check"></i> Xception Model Active
+        </div>
+    </header>
+
+    <main>
+        <div class="card">
+            <div class="card-title">
+                <i class="fa-solid fa-sliders"></i> Kontrol Pengujian
+            </div>
+            <div class="meta-info">
+                Sistem ini menggunakan metode Deep Learning Transfer Learning berbasis arsitektur <strong>Xception</strong> untuk mengenali klasifikasi emosi wajah secara <em>real-time</em>.
+                <ul class="meta-list">
+                    <li><i class="fa-solid fa-check"></i> Target Resolusi: 299 × 299 piksel</li>
+                    <li><i class="fa-solid fa-check"></i> Kelas Output: 5 Kategori Ekspresi</li>
+                </ul>
+            </div>
+
+            <form id="upload-form" enctype="multipart/form-data">
+                <div class="upload-area" id="drop-zone" onclick="document.getElementById('image-input').click()">
+                    <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <div class="upload-text" id="file-name-display">Pilih berkas gambar citra wajah</div>
+                    <div class="upload-subtext">Klik atau seret gambar ke area ini (JPG, PNG)</div>
+                    <input type="file" id="image-input" name="file" accept="image/*" required>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-gears"></i> Jalankan Komputasi Prediksi
+                </button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i class="fa-solid fa-chart-bar"></i> Dokumen Hasil Analisis
+            </div>
+            
+            <div id="placeholder" class="result-placeholder">
+                <i class="fa-solid fa-chart-pie"></i>
+                <p>Menunggu unggahan data citra untuk diproses oleh jaringan saraf tiruan.</p>
+            </div>
+
+            <div id="result-content">
+                <div class="preview-wrapper">
+                    <img id="preview" src="" alt="Citra Uji">
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">Hasil Prediksi Ekspresi</div>
+                        <div class="metric-value" id="label-emosi">-</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Tingkat Keyakinan (Confidence)</div>
+                        <div class="metric-value highlight" id="score-emosi">-</div>
+                    </div>
+                </div>
+
+                <div class="experiment-section">
+                    <div class="experiment-title">
+                        <i class="fa-solid fa-square-poll-vertical"></i> Visualisasi Hasil Eksperimen Capstone
+                    </div>
+                    <div class="experiment-desc">
+                        Grafik di bawah membandingkan performa akurasi dan loss proses training model <strong>Xception (Baseline)</strong> dengan model alternatif kedua yaitu <strong>MobileNetV2</strong> yang tercantum dalam draf laporan ilmiah.
+                    </div>
+                    <img id="grafik-pembanding" class="chart-img" src="/static/grafik_perbandingan.png" alt="Grafik Perbandingan Model">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Laboratorium Kecerdasan Buatan & Pemrosesan Citra Digital. All Rights Reserved.
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('image-input');
+        const fileNameDisplay = document.getElementById('file-name-display');
+        const dropZone = document.getElementById('drop-zone');
+
+        // Mengubah teks saat file dipilih
+        fileInput.onchange = () => {
+            if (fileInput.files.length > 0) {
+                fileNameDisplay.innerText = fileInput.files[0].name;
+                fileNameDisplay.style.color = "#2563eb";
+            }
+        };
+
+        // Efek Drag & Drop
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('dragover'); };
+        dropZone.ondragleave = () => { dropZone.classList.remove('dragover'); };
+        dropZone.ondrop = (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                fileNameDisplay.innerText = e.dataTransfer.files[0].name;
+                fileNameDisplay.style.color = "#2563eb";
+            }
+        };
+
+        // Submit Form Ajax Fetch
+        document.getElementById('upload-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            // Efek loading tombol sederhana
+            const btn = document.querySelector('.btn-submit');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses Komputasi...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.prediksi) {
+                    document.getElementById('placeholder').style.display = 'none';
+                    document.getElementById('result-content').style.display = 'block';
+                    
+                    document.getElementById('label-emosi').innerText = data.prediksi;
+                    document.getElementById('score-emosi').innerText = data.akurasi_prediksi;
+                    
+                    const previewImg = document.getElementById('preview');
+                    previewImg.src = data.gambar_url + '?t=' + new Date().getTime();
+                    
+                    // Memaksa browser me-refresh gambar grafik perbandingan agar selalu up-to-date
+                    const chartImg = document.getElementById('grafik-pembanding');
+                    chartImg.src = '/static/grafik_perbandingan.png?t=' + new Date().getTime();
+                } else {
+                    alert("Gagal memproses gambar: " + data.error);
+                }
+            } catch (err) {
+                alert("Koneksi server gagal.");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>
