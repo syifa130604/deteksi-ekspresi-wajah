@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 
 # 1. Load model Xception kamu
-model = tf.keras.models.load_model("model_xception_wajah.h5")
+model = tf.keras.models.load_model("model_xception_wajah.h5", compile=False)
 
 # 2. Sesuaikan dengan label kelas ekspresi di project-mu (contoh urutan umum)
 # Silakan urutkan sesuai dengan urutan kelas saat kamu training data kemarin
