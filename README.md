@@ -11,11 +11,6 @@ Proyek ini merupakan implementasi sistem deteksi dan klasifikasi ekspresi wajah 
 
 ---
 
-## 🖥️ Tampilan Antarmuka Aplikasi Web
-Berikut adalah dokumentasi antarmuka dari Sistem Deteksi Ekspresi Wajah saat berhasil melakukan komputasi prediksi:
-
-![Tampilan Web Deteksi Ekspresi Wajah](static/tampilan_web.jpg)  
-*Catatan: Anda dapat mengganti tautan gambar di atas dengan file screenshot web Anda sendiri (misal disimpan di folder static) setelah melakukan push.*
 
 ### 📝 Penjelasan Singkat Alur Kerja Sistem:
 1. **Input Citra**: Pengguna mengunggah gambar wajah melalui area *drag-and-drop* yang interaktif pada panel kiri web.
